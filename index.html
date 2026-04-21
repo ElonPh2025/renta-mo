@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RENTA MO — Are you renting smart or just renting?</title>
+  <meta name="description" content="Find out if your rent is eating too much of your income — and whether buying a home actually makes sense for your situation right now." />
+  <meta property="og:title" content="RENTA MO — Are you renting smart or just renting?" />
+  <meta property="og:description" content="Filipino rent affordability + buy-vs-rent calculator. Free, no signup, no tracking." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://elonph2025.github.io/renta-mo" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #FAF9F7;
+      --cream-dark: #F2F0EC;
+      --charcoal: #1A1A18;
+      --charcoal-mid: #3D3D38;
+      --charcoal-light: #6B6B64;
+      --accent: #C96442;
+      --accent-light: #F5EAE4;
+      --border: #E4E1D9;
+      --white: #FFFFFF;
+      --green: #2D7A4F;
+      --green-light: #EAF5EE;
+      --yellow: #B5860D;
+      --yellow-light: #FDF6E3;
+      --red: #C0392B;
+      --red-light: #FDEDEC;
+      --radius: 10px;
+      --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--charcoal);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    /* ── header ── */
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 24px 24px;
+      text-align: center;
+    }
+    .day-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--white);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+    header h1 {
+      font-size: clamp(26px, 6vw, 40px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--charcoal);
+    }
+    header h1 span { color: var(--accent); }
+    header p {
+      margin-top: 8px;
+      color: var(--charcoal-light);
+      font-size: 15px;
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* ── layout ── */
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+
+    /* ── tabs ── */
+    .tab-bar {
+      display: flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--white);
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 13px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--charcoal-light);
+      transition: all 0.18s;
+      border-right: 1px solid var(--border);
+    }
+    .tab-btn:last-child { border-right: none; }
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--white);
+    }
+    .tab-btn:not(.active):hover {
+      background: var(--cream-dark);
+      color: var(--charcoal);
+    }
+
+    /* ── sections ── */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ── card ── */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 18px;
+    }
+
+    /* ── fields ── */
+    .field-group { margin-bottom: 18px; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--charcoal-mid);
+      margin-bottom: 6px;
+    }
+    label .hint {
+      font-weight: 400;
+      color: var(--charcoal-light);
+      font-size: 12px;
+    }
+    input[type="number"], select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      font-size: 15px;
+      background: var(--cream);
+      color: var(--charcoal);
+      transition: border-color 0.15s;
+      -moz-appearance: textfield;
+    }
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+    input[type="number"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--white);
+    }
+    .peso-wrap { position: relative; }
+    .peso-wrap::before {
+      content: '₱';
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--charcoal-light);
+      font-size: 14px;
+      pointer-events: none;
+    }
+    .peso-wrap input { padding-left: 28px; }
+
+    /* ── primary btn ── */
+    .btn-primary {
+      width: 100%;
+      padding: 15px;
+      background: var(--accent);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: opacity 0.18s, transform 0.1s;
+      margin-top: 4px;
+    }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    /* ── result banner ── */
+    .result-banner {
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      display: none;
+    }
+    .result-banner.green { background: var(--green-light); border: 1px solid #A8D9B8; }
+    .result-banner.yellow { background: var(--yellow-light); border: 1px solid #E8D08A; }
+    .result-banner.red { background: var(--red-light); border: 1px solid #F5B7B1; }
+    .result-banner .banner-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .result-banner.green .banner-label { color: var(--green); }
+    .result-banner.yellow .banner-label { color: var(--yellow); }
+    .result-banner.red .banner-label { color: var(--red); }
+    .result-banner .banner-headline {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+    .result-banner.green .banner-headline { color: var(--green); }
+    .result-banner.yellow .banner-headline { color: var(--yellow); }
+    .result-banner.red .banner-headline { color: var(--red); }
+    .result-banner .banner-sub { font-size: 14px; color: var(--charcoal-mid); }
+
+    /* ── metric row ── */
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      gap: 8px;
+    }
+    .metric-row:last-child { border-bottom: none; }
+    .metric-label { color: var(--charcoal-mid); flex: 1; }
+    .metric-value { font-weight: 700; color: var(--charcoal); text-align: right; }
+    .metric-value.accent { color: var(--accent); }
+    .metric-value.green { color: var(--green); }
+    .metric-value.red { color: var(--red); }
+
+    /* ── verdict chip ── */
+    .verdict-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .verdict-chip.rent { background: #EAF5EE; color: var(--green); }
+    .verdict-chip.buy { background: var(--accent-light); color: var(--accent); }
+    .verdict-chip.neutral { background: var(--yellow-light); color: var(--yellow); }
+
+    /* ── AI prompt box ── */
+    .prompt-box {
+      background: var(--cream-dark);
+      border: 1.5px dashed var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--charcoal-mid);
+      margin-top: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .copy-btn {
+      margin-top: 10px;
+      padding: 10px 18px;
+      background: var(--charcoal);
+      color: var(--white);
+      border: none;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .copy-btn:hover { opacity: 0.80; }
+
+    /* ── info callout ── */
+    .info-callout {
+      background: var(--cream-dark);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 6px 6px 0;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--charcoal-mid);
+      margin-top: 14px;
+      line-height: 1.6;
+    }
+
+    /* ── rule strip ── */
+    .rule-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .rule-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .rule-card .pct {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .rule-card .rule-label { font-size: 11px; color: var(--charcoal-light); }
+
+    /* ── divider ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 20px 0;
+    }
+
+    /* ── disclaimer ── */
+    .disclaimer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--charcoal-light);
+      margin-top: 40px;
+      line-height: 1.7;
+    }
+    .disclaimer a { color: var(--accent); text-decoration: none; }
+
+    /* ── animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeUp 0.3s ease forwards; }
+
+    /* ── mobile ── */
+    @media (max-width: 480px) {
+      .rule-strip { grid-template-columns: 1fr; }
+      header { padding: 20px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="day-badge">Day 14 · Filipino Household Tools</div>
+  <h1>RENTA <span>MO</span></h1>
+  <p>Are you renting smart — or just renting? Find out how much your rent is really costing you, and whether buying actually makes sense for your household.</p>
+</header>
+
+<div class="container">
+
+  <!-- tab bar -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('affordability')">Rent Check</button>
+    <button class="tab-btn" onclick="switchTab('buyvrent')">Buy vs. Rent</button>
+    <button class="tab-btn" onclick="switchTab('prompt')">AI Prompt</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       TAB 1 — RENT AFFORDABILITY CHECK
+  ══════════════════════════════════════════ -->
+  <div id="tab-affordability" class="section active">
+
+    <div class="rule-strip">
+      <div class="rule-card">
+        <div class="pct">30%</div>
+        <div class="rule-label">Rent ceiling<br>(of gross income)</div>
+      </div>
+      <div class="rule-card">
+        <div class="pct">25%</div>
+        <div class="rule-label">Recommended<br>target</div>
+      </div>
+      <div class="rule-card">
+        <div class="pct">20%</div>
+        <div class="rule-label">Comfortable<br>if saving hard</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Your Rent Situation</div>
+
+      <div class="field-group">
+        <label>Monthly take-home pay <span class="hint">(after tax, after SSS/PhilHealth/Pag-IBIG)</span></label>
+        <div class="peso-wrap"><input type="number" id="inc1" placeholder="35000" min="0" /></div>
+      </div>
+
+      <div class="field-group">
+        <label>Monthly rent <span class="hint">(what you pay right now, or are considering)</span></label>
+        <div class="peso-wrap"><input type="number" id="rent1" placeholder="10000" min="0" /></div>
+      </div>
+
+      <div class="field-group">
+        <label>Other fixed monthly housing costs <span class="hint">(association dues, condo fees, parking — 0 if none)</span></label>
+        <div class="peso-wrap"><input type="number" id="other1" placeholder="0" min="0" /></div>
+      </div>
+
+      <button class="btn-primary" onclick="calcAffordability()">Check My Rent</button>
+    </div>
+
+    <!-- result area -->
+    <div id="aff-result" style="display:none;" class="animate-in">
+
+      <div id="aff-banner" class="result-banner">
+        <div class="banner-label" id="aff-banner-label"></div>
+        <div class="banner-headline" id="aff-banner-pct"></div>
+        <div class="banner-sub" id="aff-banner-sub"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Breakdown</div>
+        <div class="metric-row">
+          <span class="metric-label">Monthly take-home</span>
+          <span class="metric-value" id="aff-income"></span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Total housing cost</span>
+          <span class="metric-value accent" id="aff-housing"></span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Housing-to-income ratio</span>
+          <span class="metric-value" id="aff-ratio"></span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Remaining after housing</span>
+          <span class="metric-value" id="aff-remaining"></span>
+        </div>
+        <hr class="divider" />
+        <div class="metric-row">
+          <span class="metric-label">At 30% ceiling, max rent would be</span>
+          <span class="metric-value" id="aff-max30"></span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">At 25% target, max rent would be</span>
+          <span class="metric-value" id="aff-max25"></span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Overpaying vs. 25% target by</span>
+          <span class="metric-value" id="aff-delta"></span>
+        </div>
+      </div>
+
+      <div id="aff-callout" class="info-callout"></div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       TAB 2 — BUY VS. RENT
+  ══════════════════════════════════════════ -->
+  <div id="tab-buyvrent" class="section">
+
+    <div class="card">
+      <div class="card-title">Renting Side</div>
+      <div class="field-group">
+        <label>Monthly take-home pay</label>
+        <div class="peso-wrap"><input type="number" id="bvr-income" placeholder="35000" min="0" /></div>
+      </div>
+      <div class="field-group">
+        <label>Current (or projected) monthly rent</label>
+        <div class="peso-wrap"><input type="number" id="bvr-rent" placeholder="10000" min="0" /></div>
+      </div>
+      <div class="field-group">
+        <label>Estimated annual rent increase <span class="hint">(%/year — typically 5–10%)</span></label>
+        <input type="number" id="bvr-rent-inc" placeholder="7" min="0" max="30" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Buying Side</div>
+      <div class="field-group">
+        <label>Property price <span class="hint">(total selling price of the unit/house you're considering)</span></label>
+        <div class="peso-wrap"><input type="number" id="bvr-price" placeholder="3500000" min="0" /></div>
+      </div>
+      <div class="field-group">
+        <label>Down payment <span class="hint">(% — typically 10–30%)</span></label>
+        <input type="number" id="bvr-dp" placeholder="20" min="0" max="100" />
+      </div>
+      <div class="field-group">
+        <label>Loan term <span class="hint">(years — Pag-IBIG up to 30, bank up to 20–25)</span></label>
+        <select id="bvr-term">
+          <option value="10">10 years</option>
+          <option value="15">15 years</option>
+          <option value="20" selected>20 years</option>
+          <option value="25">25 years</option>
+          <option value="30">30 years</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Annual interest rate <span class="hint">(% — Pag-IBIG ~6.5%, bank ~7–9%)</span></label>
+        <input type="number" id="bvr-rate" placeholder="6.5" min="0" max="30" step="0.1" />
+      </div>
+      <div class="field-group">
+        <label>Monthly HOA / condo dues / association fees <span class="hint">(0 if house &amp; lot)</span></label>
+        <div class="peso-wrap"><input type="number" id="bvr-hoa" placeholder="2500" min="0" /></div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="calcBvR()">Compare Buy vs. Rent</button>
+
+    <!-- result area -->
+    <div id="bvr-result" style="display:none; margin-top:18px;" class="animate-in">
+
+      <div id="bvr-verdict" class="result-banner">
+        <div class="banner-label" id="bvr-verdict-label"></div>
+        <div class="banner-headline" id="bvr-verdict-hed"></div>
+        <div class="banner-sub" id="bvr-verdict-sub"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Monthly Cost Comparison</div>
+        <div class="metric-row">
+          <span class="metric-label">Monthly rent (current)</span>
+          <span class="metric-value" id="bvr-m-rent"></span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Loan amortization / month</span>
+          <span class="metric-value" id="bvr-m-amort"></span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">+ HOA / dues</span>
+          <span class="metric-value" id="bvr-m-hoa"></span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Estimated property tax / month</span>
+          <span class="metric-value" id="bvr-m-rpt"></span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Total monthly cost to own</span>
+          <span class="metric-value accent" id="bvr-m-own"></span>
+        </div>
+        <hr class="divider" />
+        <div class="metric-row">
+          <span class="metric-label">Monthly cost difference</span>
+          <span class="metric-value" id="bvr-m-diff"></span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Owning as % of take-home</span>
+          <span class="metric-value" id="bvr-pct-own"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Buying Feasibility</div>
+        <div class="metric-row">
+          <span class="metric-label">Property price</span>
+          <span class="metric-value" id="bvr-f-price"></span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Down payment needed</span>
+          <span class="metric-value" id="bvr-f-dp"></span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Loan amount</span>
+          <span class="metric-value" id="bvr-f-loan"></span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Loan-to-income ratio</span>
+          <span class="metric-value" id="bvr-f-lti"></span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Total interest paid over loan term</span>
+          <span class="metric-value" id="bvr-f-interest"></span>
+        </div>
+        <div class="metric-row">
+          <span class="metric-label">Total amount you'll pay (principal + interest)</span>
+          <span class="metric-value" id="bvr-f-total"></span>
+        </div>
+      </div>
+
+      <div id="bvr-callout" class="info-callout"></div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       TAB 3 — AI PROMPT
+  ══════════════════════════════════════════ -->
+  <div id="tab-prompt" class="section">
+
+    <div class="card">
+      <div class="card-title">What does this tool need from you?</div>
+      <div class="field-group">
+        <label>Monthly take-home pay</label>
+        <div class="peso-wrap"><input type="number" id="p-income" placeholder="35000" min="0" /></div>
+      </div>
+      <div class="field-group">
+        <label>Current monthly rent</label>
+        <div class="peso-wrap"><input type="number" id="p-rent" placeholder="10000" min="0" /></div>
+      </div>
+      <div class="field-group">
+        <label>Property you're considering (price) <span class="hint">— leave 0 if not looking to buy</span></label>
+        <div class="peso-wrap"><input type="number" id="p-price" placeholder="0" min="0" /></div>
+      </div>
+      <div class="field-group">
+        <label>Household size</label>
+        <select id="p-size">
+          <option value="1 person">1 person</option>
+          <option value="2 people (couple)">2 people (couple)</option>
+          <option value="small family (3–4 people)" selected>Small family (3–4 people)</option>
+          <option value="larger family (5+ people)">Larger family (5+ people)</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>What's your biggest concern? <span class="hint">(helps the AI focus)</span></label>
+        <select id="p-concern">
+          <option value="whether my rent is too high">My rent feels too high</option>
+          <option value="whether I'm ready to buy">Am I ready to buy?</option>
+          <option value="how to negotiate a lower rent">Negotiating lower rent</option>
+          <option value="how much I need to save before I can buy">How much do I need to save?</option>
+          <option value="whether buying or renting makes more sense financially for my situation">Buy or rent — which is smarter for me?</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Location <span class="hint">(city/area, helps the AI give local context)</span></label>
+        <input type="number" id="p-loc-dummy" style="display:none" />
+        <input type="text" id="p-loc" placeholder="e.g. Pasig, QC, Cavite" style="width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:7px;font-size:15px;background:var(--cream);color:var(--charcoal);transition:border-color 0.15s;" />
+      </div>
+      <button class="btn-primary" onclick="buildPrompt()">Generate AI Prompt</button>
+    </div>
+
+    <div id="prompt-result" style="display:none;" class="animate-in">
+      <div class="card">
+        <div class="card-title">Your Ready-to-Paste Prompt</div>
+        <div class="prompt-box" id="prompt-text"></div>
+        <button class="copy-btn" onclick="copyPrompt()">Copy Prompt</button>
+      </div>
+      <div class="info-callout">
+        Paste this into <strong>Claude</strong> (claude.ai), <strong>ChatGPT</strong>, or any AI assistant for a full personalized housing analysis — including whether your income supports a home loan, what you'd need to save, and whether renting is the smarter financial move for your specific situation right now.
+      </div>
+    </div>
+  </div>
+
+  <!-- disclaimer -->
+  <div class="disclaimer">
+    <p>RENTA MO uses standard financial formulas (amortization, rent-to-income ratios, RPT estimates). It does not give financial or legal advice — consult a licensed financial advisor before making property decisions.</p>
+    <p style="margin-top:6px;">Free · No signup · No tracking · <a href="https://elonph2025.github.io/renta-mo">elonph2025.github.io/renta-mo</a></p>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+/* ── helpers ── */
+const fmt = n => '₱' + Math.round(n).toLocaleString('en-PH');
+const pct = n => n.toFixed(1) + '%';
+const el = id => document.getElementById(id);
+const val = id => parseFloat(el(id).value) || 0;
+
+/* ── tab switch ── */
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  el('tab-' + tab).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+/* ── amortization ── */
+function monthlyPayment(principal, annualRate, years) {
+  const r = annualRate / 100 / 12;
+  const n = years * 12;
+  if (r === 0) return principal / n;
+  return principal * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+}
+
+/* ════════════════════════════════════════════
+   CALC 1 — AFFORDABILITY
+════════════════════════════════════════════ */
+function calcAffordability() {
+  const income = val('inc1');
+  const rent   = val('rent1');
+  const other  = val('other1');
+
+  if (!income || !rent) { alert('Please enter your income and monthly rent.'); return; }
+
+  const housing = rent + other;
+  const ratio   = housing / income;
+  const rPct    = ratio * 100;
+  const max30   = income * 0.30;
+  const max25   = income * 0.25;
+  const delta   = housing - max25;
+
+  const banner = el('aff-banner');
+  const label  = el('aff-banner-label');
+  const hed    = el('aff-banner-pct');
+  const sub    = el('aff-banner-sub');
+
+  banner.className = 'result-banner';
+  if (rPct <= 25) {
+    banner.classList.add('green');
+    label.textContent = 'Within healthy range';
+    hed.textContent   = pct(rPct) + ' of income';
+    sub.textContent   = 'Your housing cost is at or below the 25% recommended target. Well done.';
+  } else if (rPct <= 30) {
+    banner.classList.add('yellow');
+    label.textContent = 'Borderline — watch this';
+    hed.textContent   = pct(rPct) + ' of income';
+    sub.textContent   = 'You\'re between 25–30%. You\'re not in danger but there\'s not much slack for savings or emergencies.';
+  } else {
+    banner.classList.add('red');
+    label.textContent = 'Above the 30% ceiling';
+    hed.textContent   = pct(rPct) + ' of income';
+    sub.textContent   = 'Your housing is eating more than 30% of take-home. Other spending categories are likely compressed.';
+  }
+  banner.style.display = 'block';
+
+  el('aff-income').textContent    = fmt(income);
+  el('aff-housing').textContent   = fmt(housing);
+  el('aff-ratio').textContent     = pct(rPct);
+  el('aff-remaining').textContent = fmt(income - housing);
+  el('aff-max30').textContent     = fmt(max30);
+  el('aff-max25').textContent     = fmt(max25);
+
+  const dEl = el('aff-delta');
+  if (delta > 0) {
+    dEl.textContent = fmt(delta) + ' / month';
+    dEl.className   = 'metric-value red';
+  } else {
+    dEl.textContent = fmt(Math.abs(delta)) + ' headroom';
+    dEl.className   = 'metric-value green';
+  }
+
+  let callout = '';
+  if (rPct > 30) {
+    callout = 'If you can\'t lower your rent right now, the fastest lever is increasing income. A ₱' + Math.round(delta * 4).toLocaleString('en-PH') + ' monthly gross income increase would bring you to the 25% target.';
+  } else if (rPct > 25) {
+    callout = 'You\'re close to the 30% danger zone. Consider building 3–6 months of expenses in savings before taking on bigger financial commitments.';
+  } else {
+    callout = 'The gap between your actual housing cost and the 25% target is ' + fmt(max25 - housing) + '/month — that\'s the money you could redirect to savings or investments every month.';
+  }
+  el('aff-callout').textContent = callout;
+
+  el('aff-result').style.display = 'block';
+  el('aff-result').classList.add('animate-in');
+}
+
+/* ════════════════════════════════════════════
+   CALC 2 — BUY VS. RENT
+════════════════════════════════════════════ */
+function calcBvR() {
+  const income  = val('bvr-income');
+  const rent    = val('bvr-rent');
+  const price   = val('bvr-price');
+  const dpPct   = val('bvr-dp') / 100;
+  const term    = parseInt(el('bvr-term').value);
+  const rate    = val('bvr-rate');
+  const hoa     = val('bvr-hoa');
+  const rentInc = val('bvr-rent-inc');
+
+  if (!income || !rent || !price || !rate) {
+    alert('Please fill in all required fields.');
+    return;
+  }
+
+  const dp      = price * dpPct;
+  const loan    = price - dp;
+  const amort   = monthlyPayment(loan, rate, term);
+  const rpt     = (price * 0.02) / 12; // RPT estimate: 1–2% of assessed value/year
+  const totalOwn = amort + hoa + rpt;
+  const totalPaid = amort * term * 12;
+  const totalInterest = totalPaid - loan;
+  const lti     = loan / income; // loan-to-monthly-income ratio
+  const diff    = totalOwn - rent;
+  const ownPct  = totalOwn / income * 100;
+
+  // verdict logic
+  const banner = el('bvr-verdict');
+  const bLabel = el('bvr-verdict-label');
+  const bHed   = el('bvr-verdict-hed');
+  const bSub   = el('bvr-verdict-sub');
+  banner.className = 'result-banner';
+  banner.style.display = 'block';
+
+  if (ownPct > 40) {
+    banner.classList.add('red');
+    bLabel.textContent = 'Buying looks financially stretched';
+    bHed.textContent   = 'Monthly ownership cost: ' + pct(ownPct) + ' of income';
+    bSub.textContent   = 'The total monthly cost to own would exceed 40% of your take-home pay. Most lenders require the amortization alone to stay under 30–35%.';
+  } else if (ownPct > 30) {
+    banner.classList.add('yellow');
+    bLabel.textContent = 'Buying is possible — but tight';
+    bHed.textContent   = 'Monthly ownership cost: ' + pct(ownPct) + ' of income';
+    bSub.textContent   = 'Ownership costs would be 30–40% of income. You may qualify for the loan, but savings and emergency fund will be under pressure.';
+  } else {
+    banner.classList.add('green');
+    bLabel.textContent = 'Buying looks financially feasible';
+    bHed.textContent   = 'Monthly ownership cost: ' + pct(ownPct) + ' of income';
+    bSub.textContent   = 'The monthly cost to own is within a manageable range. Whether it\'s the right move still depends on your job stability, savings, and how long you plan to stay.';
+  }
+
+  el('bvr-m-rent').textContent = fmt(rent);
+  el('bvr-m-amort').textContent = fmt(amort);
+  el('bvr-m-hoa').textContent = fmt(hoa);
+  el('bvr-m-rpt').textContent = fmt(rpt) + ' (est.)';
+  el('bvr-m-own').textContent = fmt(totalOwn);
+
+  const diffEl = el('bvr-m-diff');
+  if (diff > 0) {
+    diffEl.textContent = fmt(diff) + ' more to own';
+    diffEl.className = 'metric-value red';
+  } else {
+    diffEl.textContent = fmt(Math.abs(diff)) + ' less than renting';
+    diffEl.className = 'metric-value green';
+  }
+  el('bvr-pct-own').textContent = pct(ownPct);
+
+  el('bvr-f-price').textContent = fmt(price);
+  el('bvr-f-dp').textContent = fmt(dp) + ' (' + (dpPct * 100).toFixed(0) + '%)';
+  el('bvr-f-loan').textContent = fmt(loan);
+  el('bvr-f-lti').textContent = lti.toFixed(1) + 'x monthly income';
+  el('bvr-f-interest').textContent = fmt(totalInterest);
+  el('bvr-f-total').textContent = fmt(totalPaid);
+
+  // callout
+  let co = '';
+  if (ownPct > 40) {
+    co = 'At ' + pct(ownPct) + ' of income, most banks and Pag-IBIG will likely decline the loan application. The standard qualifying ceiling is that amortization alone must not exceed 30–35% of gross monthly income.';
+  } else if (dp < price * 0.20) {
+    co = 'A down payment below 20% means you\'ll likely need MRI (Mortgage Redemption Insurance) and may face higher interest rates. Also plan for miscellaneous buyer\'s fees: transfer taxes, registration, notarial fees — typically 3–5% of the property price on top of the DP.';
+  } else {
+    co = 'The numbers look workable. Key non-financial check: how long do you plan to stay in this property? Rule of thumb — buying only makes sense if you\'re staying at least 5–7 years. Before that, you haven\'t recouped the transaction costs.';
+  }
+  el('bvr-callout').textContent = co;
+
+  el('bvr-result').style.display = 'block';
+  el('bvr-result').classList.add('animate-in');
+}
+
+/* ════════════════════════════════════════════
+   BUILD PROMPT
+════════════════════════════════════════════ */
+function buildPrompt() {
+  const income  = val('p-income');
+  const rent    = val('p-rent');
+  const price   = val('p-price');
+  const size    = el('p-size').value;
+  const concern = el('p-concern').value;
+  const loc     = el('p-loc').value.trim() || 'Metro Manila area';
+
+  if (!income || !rent) { alert('Please enter your income and monthly rent.'); return; }
+
+  const rentPct = ((rent / income) * 100).toFixed(1);
+
+  let buyingLine = price > 0
+    ? `I am considering buying a property worth ${fmt(price)} in ${loc}.`
+    : `I am not currently looking to buy — I want to understand if my rental situation is optimal.`;
+
+  const prompt = `I need help thinking through my housing situation in the Philippines.
+
+Monthly take-home pay: ${fmt(income)}
+Current monthly rent: ${fmt(rent)} (${rentPct}% of take-home)
+Household: ${size}
+Location: ${loc}
+${buyingLine}
+
+My main concern: ${concern}
+
+Please help me with the following:
+1. Is my current rent-to-income ratio healthy for a Filipino household in ${loc}? What are the risks if it's too high?
+2. ${price > 0 ? `Given the property price of ${fmt(price)}, is buying financially realistic for my income level? Estimate what monthly amortization would look like via Pag-IBIG and a standard bank loan.` : `What steps should I take to improve my rental situation — either negotiating lower rent, finding a better deal, or preparing to buy in the future?`}
+3. What would I realistically need to save before buying a home makes sense for a ${size} household in ${loc}?
+4. In your view, should I continue renting or start preparing to buy? What's the 3-year financial roadmap you'd recommend?
+
+Please ground your answer in Philippine real estate context — Pag-IBIG Fund rates, typical bank loan rates, RPT, transfer taxes, buyer's fees, and the actual rental market in ${loc}.`;
+
+  el('prompt-text').textContent = prompt;
+  el('prompt-result').style.display = 'block';
+  el('prompt-result').classList.add('animate-in');
+}
+
+function copyPrompt() {
+  const text = el('prompt-text').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy Prompt', 2000);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy Prompt', 2000);
+  });
+}
+</script>
+</body>
+</html>
